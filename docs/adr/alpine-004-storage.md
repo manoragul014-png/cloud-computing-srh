@@ -87,38 +87,72 @@ raw event archiving and historical replay.
 
 ## Evidence
 
-The deployed BigQuery solution produced the
-following simulated demonstration results:
+The deployed BigQuery solution produced the following simulated demonstration results:
 
-- Total shipments: 36
-- On-time shipments: 24
-- Delayed shipments: 12
+- Total unique shipments: 48
+- On-time shipments: 32
+- Delayed shipments: 16
 - Overall shipment reliability: 66.67%
 - Reliability target: 55%
 - Shipping lanes evaluated: 4
 - Reliability result on every lane: PASS
 
-The business dashboard successfully updated
-from 24 to 36 shipments after additional events
-were published.
+The business dashboard successfully updated from 24 to 36 shipments during the initial streaming demonstration.
 
-These results demonstrate successful storage,
-SQL aggregation and dashboard integration
-at the tested workload.
+### Historical Event Storage
 
-The simulated reliability results do not prove
-that real-world shipping performance has improved.
+Google Cloud Storage was implemented as the historical raw event archive, while BigQuery remains the primary analytical data warehouse.
+
+Configuration:
+
+- Storage bucket: mano-515116-raw
+- Region: europe-west3
+- Storage class: Standard
+- Archive path: alpine-final/raw/
+- Pub/Sub archive subscription: alpine-ocean-archive
+- File format: JSONL
+- Maximum file batching duration: 60 seconds
+- Public access prevention: Enforced
+- Uniform bucket-level access: Enabled
+
+The archive subscription automatically stores newly published shipment events without requiring a separate Dataflow or Dataproc processing job.
+
+### Archive and Replay Validation
+
+A controlled historical replay test was completed successfully.
+
+| Metric | Observed result |
+|---|---:|
+| Original events archived | 12 |
+| Archive files created during initial test | 8 |
+| Unique archived event IDs | 12 |
+| Events successfully replayed | 12 |
+| BigQuery physical records after replay | 60 |
+| Unique shipment events | 48 |
+| Duplicate event rows | 12 |
+| Business shipment count | 48 |
+| Overall shipment reliability | 66.67% |
+
+SQL-based deduplication prevented repeated shipment events from inflating business metrics.
+
+These results demonstrate successful historical event storage, retrieval, replay, SQL aggregation and analytical integration at the tested workload.
+
+The archive captures events published after its creation. Recovery of earlier unarchived events, production-scale retention and disaster recovery remain unvalidated.
+
+The simulated reliability results do not prove that real-world shipping performance has improved.
+
+
 
 ## Consequences
 
-- **Cost:** BigQuery supports usage-based storage
-  and query processing without maintaining dedicated
-  database servers. Frequent queries, streaming
-  ingestion and increasing storage volumes may
-  introduce additional costs.
+- **Cost:** Cloud Storage provides usage-based historical event
+storage without requiring dedicated storage servers.
 
-  The monthly production cost must be validated
-  against the $20 customer budget.
+The additional Pub/Sub archive subscription introduces
+data export and Cloud Storage operation charges.
+
+These costs must be included in the monthly production
+cost estimate against the $20 customer budget.
 
 - **Freshness:** Processed shipment records become
   available for analytical queries without waiting
@@ -136,8 +170,11 @@ that real-world shipping performance has improved.
   Partitioning, clustering and query optimization
   should be considered as data volumes increase.
 
-Raw event archiving, historical replay and
-production-scale cost validation remain pending.
+Raw event archiving and controlled historical replay
+have been implemented and successfully validated.
+
+Production-scale retention, automated recovery and
+monthly cost validation remain pending.
 
 Databricks may be reconsidered if future requirements
 introduce advanced lakehouse analytics, machine

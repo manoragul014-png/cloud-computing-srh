@@ -1,58 +1,56 @@
-
-# Alpine Outdoor – Original Architecture (V1)
+# Alpine Outdoor (SHP01) – Original Architecture
 
 ## Customer Requirements
 
 - Customer: Alpine Outdoor (SHP01)
-- Business priority: Cost optimisation
-- Transportation mode: Ocean freight
-- Freshness target: 15 minutes
-- Reliability target: 55% on every shipping lane
+- Scope: Ocean freight monitoring
 - Monthly budget: $20
+- Data freshness target: 15 minutes
+- Shipment reliability target: 55% on every shipping lane
+- Business priority: Cost efficiency
+
+## Architecture Decision
+
+Kappa architecture using a single event-driven processing pipeline, managed Google Cloud services, historical event archiving and controlled replay.
 
 ## Architecture Diagram
 
 ```mermaid
 flowchart TD
-    A["Shipment Event Generator"]
+    A["Simulated Shipment Events"] --> B["Google Pub/Sub: alpine-ocean"]
 
-    subgraph GCP["Google Cloud Platform"]
-        B["Pub/Sub - Data Ingestion"]
-        C["Cloud Run - Event Processing"]
+    B -->|Authenticated push| C["Cloud Run: alpine-processor"]
+    B -->|Archive subscription| D["Cloud Storage: Raw JSONL Events"]
 
-        subgraph VPC["Custom VPC - alpine-vpc"]
-            N["alpine-subnet - 10.72.0.0/26"]
-        end
+    D -.->|Controlled historical replay| B
 
-        D["BigQuery - Storage and Analytics"]
-        E["BigQuery Business Dashboard View"]
-        F["Cloud Monitoring"]
-        G["Cloud Billing Budget"]
-
-        B -->|Authenticated Push| C
-        C -->|Direct VPC Egress| N
-        N -->|Google API Access| D
-        D --> E
-        B -.-> F
-        C -.-> F
+    subgraph VPC["Custom VPC: alpine-vpc"]
+        E["alpine-subnet: 10.72.0.0/26"]
     end
 
-    A --> B
-    E --> H["Data Studio - Business Dashboard"]
-    H --> I["Alpine Outdoor"]
-    F --> J["Platform Administrator"]
-    G --> J
+    C -->|Direct VPC egress| E
+    E -->|Private Google Access| F["BigQuery: arrivals"]
+    F --> G["BigQuery SQL View: business_dashboard"]
+    G --> H["Google Data Studio"]
+    H --> J["Alpine Outdoor Business Users"]
+
+    B -.-> M["Cloud Monitoring"]
+    C -.-> M
+
+    N["Google Cloud Billing"] -.-> O["Monthly Budget Monitoring"]
 ```
 
-## Selected Technologies
+## Technology Selection
 
-| Component | Technology |
+| Architecture layer | Selected technology |
 |---|---|
-| Data ingestion | Google Cloud Pub/Sub |
+| Ingestion | Google Pub/Sub |
 | Network | Custom Google Cloud VPC |
 | Compute | Google Cloud Run |
-| Storage | Google BigQuery |
-| Processing | Event-driven streaming |
+| Raw event storage | Google Cloud Storage |
+| Analytical storage | Google BigQuery |
+| Processing | Event-driven streaming using Python |
+| Processing pattern | Kappa architecture |
 | Visualization | Google Data Studio |
 | Monitoring | Google Cloud Monitoring |
 | Cost management | Google Cloud Billing |
@@ -62,7 +60,8 @@ flowchart TD
 - Project: mano-515116
 - Cloud Run region: europe-west3
 - Pub/Sub topic: alpine-ocean
-- Subscription: alpine-ocean-push
+- Push subscription: alpine-ocean-push
+- Archive subscription: alpine-ocean-archive
 - Cloud Run service: alpine-processor
 - Maximum Cloud Run instances: 2
 - VPC: alpine-vpc
@@ -70,40 +69,70 @@ flowchart TD
 - CIDR: 10.72.0.0/26
 - Private Google Access: Enabled
 - Direct VPC egress: All traffic
+- Cloud Storage bucket: mano-515116-raw
+- Archive prefix: alpine-final/raw/
+- Archive format: JSONL
+- Archive maximum batching duration: 60 seconds
 - BigQuery dataset: alpine_final
 - BigQuery table: arrivals
 - BigQuery view: business_dashboard
 
+## Data Processing Flow
+
+1. Simulated shipment events are published to Google Pub/Sub.
+2. An authenticated push subscription delivers events to Cloud Run.
+3. Cloud Run validates and transforms incoming events using Python.
+4. Processed shipment records are inserted into BigQuery.
+5. A separate Pub/Sub subscription archives raw shipment events in Cloud Storage.
+6. BigQuery SQL removes duplicate shipment records from the business metrics and calculates shipment reliability.
+7. Google Data Studio visualizes the analytical results.
+8. Archived events can be retrieved and republished through the same Pub/Sub topic for controlled historical replay.
+
 ## Demonstration Results
 
 | Metric | Observed result |
-|---|---|
-| Total simulated shipments | 36 |
-| On-time shipments | 24 |
-| Delayed shipments | 12 |
-| Overall reliability | 66.67% |
+|---|---:|
+| Total unique simulated shipments | 48 |
+| On-time shipments | 32 |
+| Delayed shipments | 16 |
+| Overall shipment reliability | 66.67% |
 | Reliability on all four lanes | 66.67% |
 | Customer reliability target | 55% |
-| Maximum observed processing latency | 7.2 seconds |
+| Maximum reported publish-to-receipt latency | 7.2 seconds |
 | Customer freshness target | 15 minutes |
 
-All four shipping lanes exceeded the reliability target
-in the simulated demonstration.
+All four shipping lanes exceeded the customer reliability target in the simulated demonstration.
 
-The measured processing latency was below the freshness
-target. Full end-to-end dashboard freshness remains to
-be validated separately.
+The measured publish-to-receipt latency was below the freshness target. However, full end-to-end dashboard freshness remains to be validated separately.
 
-The business dashboard successfully updated from 24
-to 36 shipments after publishing 12 additional events.
+The business dashboard successfully updated from 24 to 36 shipments during the original demonstration. Subsequent archiving and replay testing increased the verified analytical shipment count to 48.
+
+## Historical Archiving and Replay Validation
+
+| Metric | Observed result |
+|---|---:|
+| Original events archived | 12 |
+| Initial archive files created | 8 |
+| Unique archived event IDs | 12 |
+| Events successfully replayed | 12 |
+| BigQuery physical rows after replay | 60 |
+| Unique shipment events | 48 |
+| Duplicate event rows | 12 |
+| Business shipment count after replay | 48 |
+| Overall reliability after replay | 66.67% |
+
+SQL-based deduplication successfully prevented replayed shipment events from inflating business metrics.
+
+Historical events were successfully retrieved from Cloud Storage and republished through the existing streaming pipeline without deploying a separate batch processing pipeline.
+
+The test validates controlled replay at the demonstrated workload. It does not establish exactly-once physical storage or complete disaster recovery. Events published before the archive subscription was created were not captured by that subscription.
 
 ## Design Approach
 
-The architecture uses a single event-driven processing path
-instead of maintaining separate batch and streaming pipelines.
+The architecture uses a single event-driven processing path instead of maintaining separate batch and streaming pipelines.
 
-Managed cloud services were selected to reduce infrastructure
-management and operational overhead.
+Managed cloud services were selected to reduce infrastructure management, operational complexity and cost.
 
-Production cost estimation and historical event replay
-validation remain pending.
+Raw event archiving and controlled historical replay have been implemented and successfully validated at demonstration scale.
+
+Production cost estimation, production-scale retention, automated recovery and full end-to-end dashboard freshness remain to be validated.

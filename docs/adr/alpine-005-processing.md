@@ -91,25 +91,40 @@ been fully implemented and validated.
 
 The deployed streaming pipeline demonstrated:
 
-- 36 simulated shipment events processed.
-- 24 on-time shipments.
-- 12 delayed shipments.
+- 48 unique simulated shipment events processed.
+- 32 on-time shipments.
+- 16 delayed shipments.
 - Overall shipment reliability of 66.67%.
-- All four shipping lanes exceeded the 55% target.
-- Maximum observed publish-to-receipt latency
-  of 7.2 seconds.
-- Business dashboard updated from 24 to 36 shipments
-  after additional events were published.
+- All four shipping lanes exceeded the 55% reliability target.
+- Maximum observed publish-to-receipt latency of 7.2 seconds.
+- Zero late processing events.
+- Business dashboard successfully updated from 24 to 36 shipments during the initial streaming demonstration.
 
-These results demonstrate successful event-driven
-processing at the tested workload.
+### Historical Event Replay Validation
 
-The measured processing latency is below the
-15-minute freshness target, but full end-to-end
-dashboard freshness requires separate validation.
+A Cloud Storage export subscription was implemented to archive original shipment events.
 
-Historical event archiving and replay are pending.
+The archive and replay test demonstrated:
 
+- 12 new shipment events successfully archived in Cloud Storage.
+- All 12 archived events contained unique event IDs and shipment IDs.
+- The same 12 historical events were republished through Pub/Sub and processed using the existing Cloud Run pipeline.
+
+| Metric | Before Replay | After Replay |
+|---|---:|---:|
+| Physical records | 48 | 60 |
+| Unique events | 48 | 48 |
+| Unique shipments | 48 | 48 |
+| Duplicate event rows | 0 | 12 |
+| Shipment reliability | 66.67% | 66.67% |
+
+SQL-based deduplication using ROW_NUMBER() and shipment_id prevented duplicate shipments from affecting business results.
+
+This demonstrates Kappa architecture principles by using the same processing pipeline for live events and historical replay without maintaining a separate batch processing pipeline.
+
+Business-level idempotency was successfully demonstrated at the tested workload. Exactly-once physical storage, full historical recovery, large-scale replay and out-of-order event handling remain limitations requiring further validation.
+
+Full end-to-end dashboard freshness and monthly production costs also require separate validation.
 ## Consequences
 
 - **Cost:** Maintaining one primary processing
@@ -133,9 +148,14 @@ Historical event archiving and replay are pending.
   events, preserving event history and processing
   out-of-order events require careful design.
 
-Reliable event retention, idempotent processing
-and historical replay must be validated before
-claiming a complete Kappa architecture.
+Historical event retention and controlled replay have
+been demonstrated successfully using Cloud Storage
+and the existing streaming pipeline.
+
+Business-level deduplication was validated with 12
+replayed events. Production-scale replay, historical
+corrections and out-of-order event handling require
+further validation.
 
 Lambda architecture or distributed processing
 may be reconsidered if future requirements
