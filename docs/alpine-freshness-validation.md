@@ -73,3 +73,37 @@ The implemented streaming architecture successfully demonstrated end-to-end data
 All four shipping lanes also exceeded the 55% shipment reliability target in the simulated demonstration.
 
 Production workload testing and monthly cost validation remain pending.
+
+
+## Validation Update – 10 December 2026
+
+The historical demonstration results above were calculated
+using the initial, stricter shipment arrival classification rule.
+
+The business logic was subsequently corrected to match the
+project specification: a shipment is on time if it arrives
+no more than 24 hours after its scheduled arrival.
+
+The latest simulated validation produced:
+
+- Unique shipments: 72
+- On-time shipments: 68
+- Delayed shipments: 4
+- Overall reliability: 94.44%
+- Reliability target: 55% on every lane
+- All four shipping lanes: PASS
+- Maximum reported publish-to-receipt latency: 7.2 seconds
+- Python unit tests: 9 out of 9 passed
+
+The earlier end-to-end freshness test was completed in
+103 seconds using a manual dashboard refresh. Automatic
+dashboard freshness remains unvalidated.
+
+Historical event archiving and controlled replay have also
+been successfully validated at demonstration scale.
+
+Earlier results are retained as historical testing evidence.
+The corrected reliability percentage does not represent an
+improvement in real-world shipping performance.
+
+See docs/alpine-reliability-validation.md for details.
