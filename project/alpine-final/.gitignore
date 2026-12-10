@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+.venv/
+.env
+*.tfstate
+*.tfstate.*
+.terraform/
+replay-events.jsonl
+credentials.json
+service-account*.json
+.DS_Store

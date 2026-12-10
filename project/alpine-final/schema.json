@@ -1,0 +1,10 @@
+[
+{"name":"event_id","type":"STRING","mode":"REQUIRED"},
+{"name":"shipment_id","type":"STRING","mode":"REQUIRED"},
+{"name":"lane","type":"STRING","mode":"REQUIRED"},
+{"name":"planned_arrival","type":"TIMESTAMP","mode":"REQUIRED"},
+{"name":"actual_arrival","type":"TIMESTAMP","mode":"REQUIRED"},
+{"name":"on_time","type":"BOOLEAN","mode":"REQUIRED"},
+{"name":"received_at","type":"TIMESTAMP","mode":"REQUIRED"},
+{"name":"published_at","type":"TIMESTAMP","mode":"REQUIRED"}
+]
