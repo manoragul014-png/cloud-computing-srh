@@ -55,3 +55,10 @@ jobs:
       - name: Pipeline tests (session 7)
         working-directory: sessions/07-dataflow/starter/pipeline
         run: python -m pytest tests -q
+
+      - name: Install Alpine application dependencies
+        run: pip install -r project/alpine-final/requirements.txt
+
+      - name: Alpine Outdoor application tests
+        working-directory: project/alpine-final
+        run: python -m pytest test_app.py -v
