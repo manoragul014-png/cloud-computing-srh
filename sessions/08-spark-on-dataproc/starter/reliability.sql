@@ -28,7 +28,18 @@ delayed AS (
 --
 -- Write `* 1.0` before dividing, so Spark and BigQuery both divide as decimals.
 SELECT
-  a.carrier,
-  a.arrival_date
+    a.carrier,
+    a.arrival_date,
+    COUNT(DISTINCT a.shipment_id) AS shipments_arrived,
+    COUNT(DISTINCT d.shipment_id) AS shipments_delayed,
+    ROUND(
+        (COUNT(DISTINCT a.shipment_id) -
+         COUNT(DISTINCT d.shipment_id)) * 1.0 /
+        NULLIF(COUNT(DISTINCT a.shipment_id), 0),
+        3
+    ) AS on_time_share
 FROM arrivals AS a
+LEFT JOIN delayed AS d
+    ON a.shipment_id = d.shipment_id
 GROUP BY a.carrier, a.arrival_date
+ORDER BY a.carrier, a.arrival_date
