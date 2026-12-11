@@ -167,7 +167,12 @@ streaming implementation.
 - SQL deduplication does not guarantee exactly-once
   physical event storage.
 - Production-scale availability and recovery remain unvalidated.
-- Production monthly cost estimation is pending.
+- Production monthly operating cost is estimated at USD 7.25,
+  including a USD 3.00 contingency, against the customer's
+  USD 20 monthly budget. This represents 36.25% budget
+  utilization under the stated workload assumptions.
+  Actual production costs remain to be validated.
+  See docs/cost-estimate.md for the detailed estimation.
 - The core deployment script does not yet provision every
   component of the completed platform.
 - The current implementation focuses on Alpine Outdoor
