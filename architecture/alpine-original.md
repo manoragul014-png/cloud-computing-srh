@@ -135,7 +135,13 @@ Managed cloud services were selected to reduce infrastructure management, operat
 
 Raw event archiving and controlled historical replay have been implemented and successfully validated at demonstration scale.
 
-Production cost estimation, production-scale retention, automated recovery and full end-to-end dashboard freshness remain to be validated.
+The estimated monthly production operating cost is USD 7.25,
+including a USD 3.00 contingency, against the customer's
+USD 20 monthly budget.
+
+Actual production costs, production-scale retention,
+automated recovery and automatic end-to-end dashboard
+freshness remain to be validated.
 
 
 ## Validation Update – 10 December 2026
