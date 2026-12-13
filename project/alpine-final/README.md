@@ -183,4 +183,4 @@ streaming implementation.
 
 ## Redesign proposal
 
-25 shippers, 4× total events, 1-hour Alpine freshness. $271.97 gross; $299.17 with reserve ($11.97/shipper), within $375 total. See [V2 proposal](../../docs/architecture/v2.md) and [board preview](../board-preview.md).
+25 shippers, 4× total events, 1-hour Alpine freshness. $271.97 gross; $299.17 with reserve ($11.97/shipper), within $375 total. The 26th shipper adds $10.61 including reserve. Proposed regional RPO <=1 hour, RTO <=2 hours and onboarding within one hour after approval. These targets are not yet validated. See [V2 proposal](../../docs/architecture/v2.md) and [board preview](../board-preview.md).

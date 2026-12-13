@@ -41,6 +41,8 @@ Sessions run 16:30–19:00 in seminar room 1.4.
 - [Project report](project/report.md) • [Zero-free-tier cost model](docs/cost-estimate.md)
 - [V2 proposal](docs/architecture/v2.md) • [Impact](docs/redesign/impact.md) • [Migration](docs/redesign/migration-plan.md)
 - [Architecture board preview](project/board-preview.md)
+- [Architecture decision records](docs/adr/)
+- [AI prompt log](project/prompts/README.md)
 
 | Metric | Launch (1 shipper) | Redesign (25 shippers) |
 |---|---:|---:|
@@ -52,4 +54,4 @@ Sessions run 16:30–19:00 in seminar room 1.4.
 | Headroom | $18.72 | $75.83 |
 | Status | PASS (forecast) | PASS (proposal forecast) |
 
-Personal milestones: Monday 14 Dec proposal preview; Wednesday 16 Dec 10-minute presentation + 5-minute Q&A (SHP01); Sunday 20 Dec final hand-in after feedback. V2 is a proposal, not a deployed system. Prices and usage are forecasts.
+Personal milestones: Monday 14 Dec proposal preview; Wednesday 16 Dec 10-minute presentation + 5-minute Q&A (SHP01); Sunday 20 Dec final hand-in after feedback. V2 is a proposal, not a deployed system. Prices and usage are forecasts calculated from the first billable unit, without free allowances or trial credits. The 26th shipper adds $10.61 including reserve.

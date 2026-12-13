@@ -18,7 +18,7 @@ $19.35 charges + $1.93 contingency = $21.28 vs $40. Paid dashboard $9, uptime $7
 25 shippers, 12,000 events/month (4× total), $15/shipper average, 1h Alpine freshness. Tenant separation, deletion <=30 days, fair API, availability and regional RPO, five engineers, rail CSV Mondays, benchmark daily.
 
 ## Slide 6 — V2 proposal architecture (2:00)
-Open [new diagram](../docs/architecture/v2.md). Shared serverless pipeline, per-tenant topics/buckets/datasets, authorization and routing. Scheduled refresh 30 min, SFTP rail poll, daily aggregate benchmark, 15-min Belgium backups, gateway, CI/CD, staging. This is proposed, not deployed.
+Open [new diagram](../docs/architecture/v2.md). Shared serverless pipeline, per-tenant topics/buckets/datasets, authorization and routing. Scheduled refresh 30 min, SFTP rail poll, daily aggregate benchmark, 15-min Belgium backups, gateway, CI/CD, staging. Target RPO <=1 hour, RTO <=2 hours and onboarding within one hour after approval. This is proposed, not deployed.
 
 ## Slide 7 — V2 cost and tradeoffs (1:15)
 | Metric | Launch (1 shipper) | Redesign (25 shippers) |
@@ -40,7 +40,7 @@ Build foundation in staging, parallel replay and reconcile event IDs, canary Alp
 1. Walk an event end-to-end: publish, authenticate, validate, transform, insert, dedupe, view. Archive is independent; retry can duplicate physical rows but business metric is deduped.
 2. Why Pub/Sub/Cloud Run/Kappa? Managed service, scale-to-zero, one reusable transformation. Tradeoff cold starts and less broker control.
 3. What if launch load is 10×? Identify delivery lag/Cloud Run capacity and BigQuery scan costs; measure backlog age, max instances and query bytes, increase max/concurrency after load testing. 10× query volume alone adds approx $10.46 gross. Not a guarantee of equal latency.
-4. Which service fails and how recover? Pub/Sub retains/retries, storage raw replay, dedupe and alert; regional disaster V2 restores Belgium from 15-min copies; RPO needs proof.
+4. What if the launch bill is 30% over budget? A $40 cap means a $52 bill, requiring at least $12 in monthly savings. Inspect actual billing SKUs first. If operational targets permit, reducing uptime checks from five to fifteen minutes saves about $5.18 gross but delays outage detection. Control redundant queries and non-production spending. These measures must be recalculated against the actual bill; do not remove raw archiving or security controls simply to meet the cap.
 5. What changes for redesign? Identity-bound tenant data, shared compute, budget $299.17 / $11.97 average vs $375/$15, consistent no-free prices. Fair quotas and delete backup copies.
 6. Riskiest change and rollback? Tenant routing and dual processing. Reconcile IDs, compare metrics and freshness, test access, canary, switch reads back to V1 if mismatch, retain raw archive. V2 proposal, not deployment.
 
