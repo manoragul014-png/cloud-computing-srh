@@ -4,7 +4,7 @@
 
 - Customer: Alpine Outdoor (SHP01)
 - Scope: Ocean freight monitoring
-- Monthly budget: $20
+- Monthly budget: $40
 - Data freshness target: 15 minutes
 - Shipment reliability target: 55% on every shipping lane
 - Business priority: Cost efficiency
@@ -135,9 +135,7 @@ Managed cloud services were selected to reduce infrastructure management, operat
 
 Raw event archiving and controlled historical replay have been implemented and successfully validated at demonstration scale.
 
-The estimated monthly production operating cost is USD 7.25,
-including a USD 3.00 contingency, against the customer's
-USD 20 monthly budget.
+The gross monthly production cloud-cost forecast (no credits or free quotas) is $19.35; including 10% reserve it is $21.28, against $40. See [list-price cost model](../docs/cost-estimate.md). The forecast includes a paid Data Studio Pro seat and uptime checks; the current demo uses standard edition and does not establish these production controls.
 
 Actual production costs, production-scale retention,
 automated recovery and automatic end-to-end dashboard
