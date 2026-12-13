@@ -1,18 +1,27 @@
-# 010 — Rail normalization and benchmarking
+# ADR 010: Monday rail CSV ingestion
 
-**Status:** Proposed — 13 December 2026
+## Status
+Proposed
+
+Date: 2026-12-13
 
 ## Context
-Monday rail files and daily privacy-safe carrier statistics.
+Shipper: Alpine Outdoor (SHP01).
 
-## Options
-Separate batch pipeline; normalize into shared stream.
+Alpine introduces rail routes CNCKG-DEDUI and CNWUH-DEHAM. Partners deliver CSV files by SFTP every Monday.
+
+## Options considered
+1. **Option 1:** Manual CSV upload.
+2. **Option 2:** Separate dedicated batch-processing platform.
+3. **Option 3:** Scheduled serverless SFTP poller using the existing event pipeline.
 
 ## Decision
-Scheduled SFTP poll, verified host key and file hash; publish normalized IDs, dedupe; suppress benchmark groups with fewer than five shippers.
+Option 3. Poll every 15 minutes on Mondays. Verify host keys, preserve file hashes, validate rows and normalize events before publishing to Pub/Sub.
+
+**Priority:** Now. Additional dedicated clusters and always-running disaster recovery are not justified by the current forecast.
 
 ## Consequences
-- **Cost:** Scheduler and secret accesses plus compute and queries priced; no new cluster.
-- **Freshness:** Poll every 15 min Mondays; measure from file availability.
-- **Complexity:** New schema, quarantine and privacy tests.
-- **What gets harder:** Late/malformed files and small cohorts.
+- **Cost:** Scheduler, Secret Manager and Cloud Run usage are included in the redesign forecast.
+- **Freshness:** Measure freshness from the time the partner file becomes available.
+- **Complexity:** CSV validation, retries, duplicate prevention and quarantine.
+- **What gets harder:** Late files, schema changes and partner connectivity.

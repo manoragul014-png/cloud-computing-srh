@@ -1,18 +1,26 @@
-# 011 — Team delivery and operations
+# ADR 011: Controlled deployment and team operations
 
-**Status:** Proposed — 13 December 2026
+## Status
+Proposed
+
+Date: 2026-12-13
 
 ## Context
-Five engineers, staging, monitoring and rollback.
+Shipper: Alpine Outdoor (SHP01).
 
-## Options
-Manual changes; CI/CD with automated checks and isolated staging.
+Five engineers need separate environments, reviewed deployments and operational ownership.
+
+## Options considered
+1. **Option 1:** Manual production changes.
+2. **Option 2:** Reviewed CI/CD pipeline with separate staging and production.
 
 ## Decision
-Reviewed PR pipeline, scoped identities, remote Terraform state, tagged artifacts, canary and on-call.
+Option 2. Use GitHub pull requests, Cloud Build, Artifact Registry, restricted Terraform remote state, staging, rollback and an on-call runbook.
+
+**Priority:** Now. Additional dedicated clusters and always-running disaster recovery are not justified by the current forecast.
 
 ## Consequences
-- **Cost:** Cloud Build 300 minutes $1.80 gross; registry 6 GiB $0.60; logs/monitoring priced.
-- **Freshness:** Canary avoids interrupting ingestion.
-- **Complexity:** State locking and deployment approvals.
-- **What gets harder:** Coordination, secrets and incident response.
+- **Cost:** Cloud Build $1.80 and Artifact Registry $0.60 monthly gross. Monitoring and logging are also priced.
+- **Freshness:** Canary deployments reduce interruption risk.
+- **Complexity:** Deployment approvals, automated tests and state management.
+- **What gets harder:** Team coordination, secrets and incident ownership.

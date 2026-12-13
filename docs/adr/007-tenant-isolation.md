@@ -1,18 +1,27 @@
-# 007 — Tenant isolation and lifecycle
+# ADR 007: Tenant isolation and lifecycle
 
-**Status:** Proposed — 13 December 2026
+## Status
+Proposed
+
+Date: 2026-12-13
 
 ## Context
-25 tenants require isolation and deletion within 30 days.
+Shipper: Alpine Outdoor (SHP01).
 
-## Options
-Separate full stacks; shared tables with row filters; shared compute and per-tenant datasets/topics/buckets.
+25 shippers, four times total event volume, $375 monthly cap and deletion within 30 days.
+
+## Options considered
+1. **Option 1:** Separate infrastructure for every shipper.
+2. **Option 2:** Shared tables with row-level filters.
+3. **Option 3:** Shared compute with isolated tenant data resources.
 
 ## Decision
-Shared compute, identity-bound routing and isolated data resources; scope IAM, test negative access, delete all tenant copies including backups.
+Option 3. Share Cloud Run but isolate tenant topics, buckets, datasets and access permissions. Automate onboarding using Terraform and target one hour after approval. Verify deletion from both regions within 30 days.
+
+**Priority:** Now. Additional dedicated clusters and always-running disaster recovery are not justified by the current forecast.
 
 ## Consequences
-- **Cost:** No per-tenant idle compute; 26th marginal $10.61 incl reserve across all resources.
-- **Freshness:** Keep shared stream, measure per tenant.
-- **Complexity:** Terraform tenant module and offboarding checklist.
-- **What gets harder:** IAM boundaries and proof of deletion.
+- **Cost:** Shared infrastructure avoids per-tenant idle compute. The 26th shipper adds $10.61 including reserve.
+- **Freshness:** Measure freshness separately for each shipper.
+- **Complexity:** Tenant-aware routing, IAM and automated onboarding.
+- **What gets harder:** Permission isolation and verification of complete deletion.
