@@ -17,7 +17,7 @@ analytical results through a business dashboard.
 | Transport mode | Ocean |
 | Data freshness | 15 minutes |
 | Shipment reliability | 55% on every lane |
-| Monthly cloud budget | $20 |
+| Monthly cloud budget | $40 |
 
 ## Architecture
 
@@ -167,12 +167,7 @@ streaming implementation.
 - SQL deduplication does not guarantee exactly-once
   physical event storage.
 - Production-scale availability and recovery remain unvalidated.
-- Production monthly operating cost is estimated at USD 7.25,
-  including a USD 3.00 contingency, against the customer's
-  USD 20 monthly budget. This represents 36.25% budget
-  utilization under the stated workload assumptions.
-  Actual production costs remain to be validated.
-  See docs/cost-estimate.md for the detailed estimation.
+- Gross no-free-tier launch estimate $19.35; with 10% reserve $21.28 against $40 ($18.72 headroom). Paid dashboard seat and uptime probes are production planning assumptions; not yet configured. Actual bills remain to be validated. See [cost model](../../docs/cost-estimate.md).
 - The core deployment script does not yet provision every
   component of the completed platform.
 - The current implementation focuses on Alpine Outdoor
@@ -185,3 +180,7 @@ streaming implementation.
 - [Freshness Validation](../../docs/alpine-freshness-validation.md)
 - [Reliability Validation](../../docs/alpine-reliability-validation.md)
 - [Cost Estimation](../../docs/cost-estimate.md)
+
+## Redesign proposal
+
+25 shippers, 4× total events, 1-hour Alpine freshness. $271.97 gross; $299.17 with reserve ($11.97/shipper), within $375 total. See [V2 proposal](../../docs/architecture/v2.md) and [board preview](../board-preview.md).

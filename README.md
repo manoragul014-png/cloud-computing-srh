@@ -25,9 +25,9 @@ Sessions run 16:30–19:00 in seminar room 1.4.
 | 10 | 2026-12-09 | [Production readiness and project lab](sessions/10-production-readiness-and-project-lab) |
 | 11 | 2026-12-10 | [Evolution brief](sessions/11-evolution-brief) |
 | 12 | 2026-12-11 | [Redesign lab](sessions/12-redesign-lab) |
-| 13 | 2026-12-14 | [Architecture board: shippers 1-3](sessions/13-architecture-board-shippers-1-3) |
-| 14 | 2026-12-16 | [Architecture board: shippers 4-6](sessions/14-architecture-board-shippers-4-6) |
-| 15 | 2026-12-18 | [Architecture board: shipper 7, then recap and AI foundations](sessions/15-recap-and-ai-foundations) |
+| 13 | 2026-12-14 | [AI foundations and project lab](sessions/13-ai-foundations-and-project-lab) |
+| 14 | 2026-12-16 | [Architecture board: shippers 1-3](sessions/14-architecture-board-shippers-1-3) |
+| 15 | 2026-12-18 | [Architecture board: shippers 4-7](sessions/15-architecture-board-shippers-4-7) |
 
 ## Repo layout
 - `setup/` — account setup guides
@@ -35,3 +35,21 @@ Sessions run 16:30–19:00 in seminar room 1.4.
 - `project/` — brief, report template, marking criteria
 - `architecture/` — reference architecture
 - `event-generator/` — the shipment event generator used from session 2
+
+## My project — Alpine Outdoor (SHP01)
+- [Launch implementation and demo](project/alpine-final/README.md) • [V1 diagram](architecture/alpine-original.md)
+- [Project report](project/report.md) • [Zero-free-tier cost model](docs/cost-estimate.md)
+- [V2 proposal](docs/architecture/v2.md) • [Impact](docs/redesign/impact.md) • [Migration](docs/redesign/migration-plan.md)
+- [Architecture board preview](project/board-preview.md)
+
+| Metric | Launch (1 shipper) | Redesign (25 shippers) |
+|---|---:|---:|
+| Gross list-price forecast | $19.35 | $271.97 |
+| 10% reserve | $1.93 | $27.20 |
+| Budgeted monthly total | **$21.28** | **$299.17** |
+| Average per shipper including reserve | $21.28 | $11.97 |
+| Budget cap | $40.00 | $375.00 ($15.00 average) |
+| Headroom | $18.72 | $75.83 |
+| Status | PASS (forecast) | PASS (proposal forecast) |
+
+Personal milestones: Monday 14 Dec proposal preview; Wednesday 16 Dec 10-minute presentation + 5-minute Q&A (SHP01); Sunday 20 Dec final hand-in after feedback. V2 is a proposal, not a deployed system. Prices and usage are forecasts.
