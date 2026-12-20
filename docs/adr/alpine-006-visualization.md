@@ -178,3 +178,15 @@ The corrected reliability percentage does not represent an
 improvement in real-world shipping performance.
 
 See docs/alpine-reliability-validation.md for details.
+
+## Budget update — 13 December 2026
+
+The original decision was made against the historical $20 budget.
+The revised launch cap is $40 per month.
+
+The current gross list-price forecast is $19.35, or $21.28
+including the 10% planning reserve. No free quotas or trial
+credits are deducted.
+
+The original accepted decision and historical evidence are
+retained. See [current cost estimate](../cost-estimate.md).
