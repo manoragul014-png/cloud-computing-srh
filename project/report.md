@@ -1,27 +1,39 @@
-# Project report (max 4 pages)
+# Project report
 
-## 1. Architecture and why
+## 1. Architecture
 
-My launch customer is Alpine Outdoor (SHP01), a cost-focused ocean freight shipper with four lanes, 15-minute freshness, at least 55% on-time shipments on every lane and a revised $40 monthly cloud budget. I chose a Kappa-style processing path using Pub/Sub authenticated push to Python on Cloud Run. An independent Cloud Storage subscription stores raw JSONL for controlled replay. Cloud Run transforms validated events and inserts BigQuery records over Direct VPC egress/private Google access. BigQuery's business dashboard view deduplicates shipment IDs and computes per-lane reliability. Data Studio displays the results. Cloud Monitoring and Billing support operations. See [V1 diagram](../architecture/alpine-original.md). Raw events are simulated, not live carrier data.
+Alpine Outdoor (SHP01) ships goods on four ocean-freight lanes. It needs shipment data updated within 15 minutes, at least 55% on-time arrivals on every lane, and a cloud budget of $40 per month.
 
-## 2. Service choices and tradeoffs
+For V1, I chose a Kappa-style design. Pub/Sub receives shipment events and sends them to Python on Cloud Run for processing. Cloud Storage keeps a raw copy so events can be replayed. BigQuery stores the processed data and calculates on-time performance for each lane. Data Studio displays the dashboard. Monitoring and Billing help track system health and cost. See the [V1 architecture](../architecture/alpine-original.md).
 
-Pub/Sub removes the operational responsibility of Kafka brokers. Cloud Run scales to zero instead of continuously paying for GKE, Dataflow or Spark at this small workload; cold starts and retries are the tradeoff. Kappa uses one business transformation for live and replay events, unlike duplicated Lambda batch/stream paths. BigQuery on demand avoids prepaid capacity; partition pruning and scan limits control query spend. Raw storage preserves evidence and replay, while 30-day analytical partitions constrain active data volume. At-least-once delivery can create duplicate physical rows; unique business IDs avoid double-counting. Terraform in the repository is a validated reference, not evidence of a fully applied reproducible deployment.
+The shipment events are simulated, not live data from shipping companies.
 
-## 3. What I tried, what failed, what I changed
+## 2. Why these services?
 
-I tested the pipeline and shipment-classification rule. Earlier results used a stricter rule; corrected Python and SQL classify arrivals on time if no more than 24 hours after schedule. Archived 12 test events and replayed them; duplicate physical records did not inflate unique business metrics. The manual dashboard refresh test demonstrated 103 seconds, but I still need automated end-to-end freshness measurement. Workshop experiments with dedicated compute incurred costs not directly attributable to Alpine. I chose request-based managed compute rather than keeping a cluster running. Nine unit tests passed. See [reliability evidence](../docs/alpine-reliability-validation.md), [freshness evidence](../docs/alpine-freshness-validation.md), and [code/demo](alpine-final/README.md).
+Pub/Sub and Cloud Run reduce the need to manage servers. Cloud Run can scale down when it is not busy, which suits a small workload. BigQuery charges for queries rather than requiring reserved capacity. Cloud Storage keeps raw events for checking and replaying data.
 
-## 4. Meeting the targets: freshness, reliability, budget
+The trade-off is that managed services can have cold starts, retries and usage-based costs. Pub/Sub can deliver an event more than once, so the dashboard counts unique shipment IDs to avoid counting the same shipment twice. The Terraform files are a reference; they do not prove that the full production system was deployed.
 
-| Target | Result / evidence | Status |
-|---|---|---|
-| 15 min freshness | 7.2 s maximum reported publish-to-receipt; 103 s earlier manual end-to-end dashboard refresh | Demonstrated manually; automatic unverified |
-| 55% reliability each lane | 68/72 simulated unique shipments (94.44%); 17/18 (94.44%) on each of four lanes | Pass on simulated data only |
-| $40/mo | 3,000 events, 15,000 queries, Frankfurt; $19.35 gross + $1.93 reserve = $21.28, headroom $18.72 | Forecast pass; no free quotas deducted; not measured bill |
+## 3. Tests and results
 
-Price model includes one paid dashboard seat (demo standard edition), uptime probes, gross compute, storage, messaging, query, logging, monitoring, build, registry and networking. Full [line items and calculator](../docs/cost-estimate.md). Historical shared workshop spend is not the production forecast. The architecture measures actual shipment reliability; cannot guarantee physical transportation.
+I corrected the on-time rule in Python and SQL: an arrival is on time if it is no more than 24 hours after its scheduled time. I archived and replayed 12 test events. Duplicate records did not increase the unique-shipment results. Nine unit tests passed.
 
-## 5. The redesign
+The simulated data showed 68 of 72 unique shipments on time (94.44%). Each of the four lanes showed 17 of 18 on time (94.44%). This passes the 55% target for the simulated data only; it does not prove real-world shipping performance.
 
-Proposal for 25 shippers with four times V1 total volume; Alpine accepts hourly freshness and a $15 average cap ($375 total). Keep Kappa, shared Cloud Run and Pub/Sub managed services. Add identity-bound tenant routing with per-tenant raw/analytical datasets and deletion within 30 days; half-hour summary refresh; authenticated quota-controlled API; Monday SFTP rail poller; daily suppressed aggregate benchmark; staging/CI/CD/remote state for five engineers; 15-minute backup to Belgium, restore drills and 99.5% monthly availability target, regional RPO <=1 hour and proposed RTO <=2 hours. Target onboarding within one hour after approval; both recovery and onboarding require testing. See [V2 diagram](../docs/architecture/v2.md), [impact/priorities](../docs/redesign/impact.md), [ADRs](../docs/adr/), and [migration plan](../docs/redesign/migration-plan.md). Gross monthly estimate $271.97 plus $27.20 reserve = $299.17 ($11.97 per tenant) against $375. Marginal 26th $10.61 with reserve. Biggest risk is tenant leakage or incomplete data migration, not raw compute. Run V1 and V2 in parallel, reconcile unique IDs and revert reads if mismatches occur. One full overlap month is estimated at $320.45 before extraordinary migration costs. Prioritize mandatory controls and defer dedicated clusters or always-running recovery infrastructure. All V2 claims are proposed, not deployed; validate licensing, measured freshness, isolation, restore and real workload. Monday 14 Dec preview, Wednesday 16 Dec board, Sunday 20 Dec final report after feedback.
+The maximum reported time from publishing an event to receiving it was 7.2 seconds. A manual dashboard refresh took 103 seconds. Automatic end-to-end freshness still needs to be verified. See the [reliability tests](../docs/alpine-reliability-validation.md), [freshness tests](../docs/alpine-freshness-validation.md) and [demo instructions](alpine-final/README.md).
+
+## 4. V1 cost estimate
+
+For 3,000 events and 15,000 queries per month in Frankfurt, the estimate is **$21.28 per month**, including a $1.93 reserve. This leaves $18.72 under the $40 budget. The estimate assumes paid dashboard access and includes estimated compute, storage, messaging, queries, logging, monitoring, build and networking costs. It uses no free trials or free allowances and is a forecast, not an actual bill. See the [cost breakdown](../docs/cost-estimate.md).
+
+The system measures shipment reliability; it cannot guarantee that ships arrive on time.
+
+## 5. V2 redesign proposal
+
+The proposed redesign supports 25 shippers at four times V1's total volume. The target is hourly freshness and an average budget cap of $15 per shipper, or $375 per month.
+
+V2 keeps Pub/Sub, Cloud Run and the Kappa-style flow, but adds separate tenant data areas and identity-based routing, data deletion within 30 days, a quota-controlled authenticated API, a Monday SFTP rail feed, and daily privacy-protected benchmark summaries. It also proposes CI/CD and remote Terraform state for five engineers, plus 15-minute backups to Belgium and recovery drills. The targets are 99.5% monthly availability, RPO of one hour or less, and a proposed RTO of two hours or less. These recovery and onboarding targets still need testing.
+
+The estimated V2 cost is **$299.17 per month**, including a $27.20 reserve, or $11.97 per shipper. One month running V1 and V2 together is estimated at $320.45, before unexpected migration costs. The main risks are tenant data leakage and incomplete migration. The plan is to run both versions in parallel, compare unique shipment IDs, and switch back if results do not match.
+
+V2 is a proposal, not a deployed system. Its cost, tenant isolation, freshness and recovery must be tested with real workloads before production. See the [V2 architecture](../docs/architecture/v2.md), [redesign priorities](../docs/redesign/impact.md) and [migration plan](../docs/redesign/migration-plan.md).
